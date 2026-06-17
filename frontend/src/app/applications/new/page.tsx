@@ -2,20 +2,45 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
-import type { Company } from "@/types";
+import type { Company, ApplicationStatus } from "@/types";
 import { applicationsApi, companiesApi } from "@/lib/api";
 import { ALL_STATUSES } from "@/components/StatusBadge";
 
 export default function NewApplicationPage() {
   const router = useRouter();
   const [companies, setCompanies] = useState<Company[]>([]);
+  const [selectedCompanyId, setSelectedCompanyId] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+
+  const [showNewCompany, setShowNewCompany] = useState(false);
+  const [newCompany, setNewCompany] = useState({ name: "", website: "", industry: "" });
+  const [companyError, setCompanyError] = useState<string | null>(null);
+  const [savingCompany, setSavingCompany] = useState(false);
 
   useEffect(() => {
     companiesApi.list().then(setCompanies);
   }, []);
+
+  async function handleCreateCompany() {
+    setSavingCompany(true);
+    setCompanyError(null);
+    try {
+      const created = await companiesApi.create({
+        name: newCompany.name,
+        website: newCompany.website || undefined,
+        industry: newCompany.industry || undefined,
+      });
+      setCompanies((prev) => [...prev, created]);
+      setSelectedCompanyId(String(created.id));
+      setShowNewCompany(false);
+      setNewCompany({ name: "", website: "", industry: "" });
+    } catch (err: unknown) {
+      setCompanyError(err instanceof Error ? err.message : "Error al crear empresa");
+    } finally {
+      setSavingCompany(false);
+    }
+  }
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -25,18 +50,18 @@ export default function NewApplicationPage() {
 
     try {
       const app = await applicationsApi.create({
-        company_id: Number(fd.get("company_id")),
+        company_id: Number(selectedCompanyId),
         job_title: fd.get("job_title") as string,
         job_description: (fd.get("job_description") as string) || null,
         tech_stack: (fd.get("tech_stack") as string).split(",").map((s) => s.trim()).filter(Boolean),
         job_url: (fd.get("job_url") as string) || null,
         application_url: (fd.get("application_url") as string) || null,
-        status: (fd.get("status") as any) || "wishlist",
+        status: (fd.get("status") as ApplicationStatus) || "wishlist",
         salary_expectation: fd.get("salary_expectation") ? Number(fd.get("salary_expectation")) : null,
       });
       router.push(`/applications/${app.id}`);
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Error");
     } finally {
       setSubmitting(false);
     }
@@ -51,13 +76,69 @@ export default function NewApplicationPage() {
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
           <label className={labelCls}>Empresa *</label>
-          <select name="company_id" required className={inputCls}>
+          <select
+            required
+            value={selectedCompanyId}
+            onChange={(e) => setSelectedCompanyId(e.target.value)}
+            className={inputCls}
+          >
             <option value="">Seleccionar empresa...</option>
             {companies.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
-          <Link href="/companies" className="text-xs text-blue-600 hover:underline mt-1 inline-block">
-            + Agregar empresa
-          </Link>
+
+          <button
+            type="button"
+            onClick={() => { setShowNewCompany((v) => !v); setCompanyError(null); }}
+            className="text-sm text-blue-600 dark:text-blue-400 hover:underline mt-1.5 inline-block"
+          >
+            {showNewCompany ? "— Cancelar nueva empresa" : "+ Nueva empresa"}
+          </button>
+
+          {showNewCompany && (
+            <div className="mt-2 border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/40 rounded-lg p-3 space-y-2">
+              <p className="text-xs font-semibold text-blue-700 dark:text-blue-300 mb-1">Registrar empresa</p>
+              <div>
+                <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Nombre *</label>
+                <input
+                  required={showNewCompany}
+                  value={newCompany.name}
+                  onChange={(e) => setNewCompany((f) => ({ ...f, name: e.target.value }))}
+                  placeholder="Ej: Acme Corp"
+                  className={inputCls}
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Industria</label>
+                  <input
+                    value={newCompany.industry}
+                    onChange={(e) => setNewCompany((f) => ({ ...f, industry: e.target.value }))}
+                    placeholder="Software, Fintech..."
+                    className={inputCls}
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Website</label>
+                  <input
+                    type="url"
+                    value={newCompany.website}
+                    onChange={(e) => setNewCompany((f) => ({ ...f, website: e.target.value }))}
+                    placeholder="https://..."
+                    className={inputCls}
+                  />
+                </div>
+              </div>
+              {companyError && <p className="text-red-600 dark:text-red-400 text-xs">{companyError}</p>}
+              <button
+                type="button"
+                onClick={handleCreateCompany}
+                disabled={savingCompany || !newCompany.name.trim()}
+                className="bg-blue-600 text-white px-3 py-1.5 rounded-md text-xs font-medium hover:bg-blue-700 disabled:opacity-50"
+              >
+                {savingCompany ? "Guardando..." : "Guardar empresa"}
+              </button>
+            </div>
+          )}
         </div>
         <div>
           <label className={labelCls}>Puesto *</label>
