@@ -12,6 +12,9 @@ import type {
   Offer,
   Reminder,
   ReminderCreate,
+  StudyConcept,
+  StudySubtopic,
+  StudyTopic,
 } from "@/types";
 
 const BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
@@ -117,6 +120,43 @@ export const remindersApi = {
   update: (id: number, data: Partial<ReminderCreate & { done: boolean }>) =>
     req<Reminder>(`/reminders/${id}`, { method: "PUT", body: JSON.stringify(data) }),
   delete: (id: number) => req<void>(`/reminders/${id}`, { method: "DELETE" }),
+};
+
+// --- Study Topics ---
+export const studyTopicsApi = {
+  list: () => req<StudyTopic[]>("/study-topics"),
+  get: (id: number) => req<StudyTopic>(`/study-topics/${id}`),
+  create: (data: { title: string; description?: string; status?: string; start_date?: string; deadline?: string }) =>
+    req<StudyTopic>("/study-topics", { method: "POST", body: JSON.stringify(data) }),
+  update: (id: number, data: Partial<{ title: string; description: string; status: string; start_date: string; deadline: string }>) =>
+    req<StudyTopic>(`/study-topics/${id}`, { method: "PUT", body: JSON.stringify(data) }),
+  delete: (id: number) => req<void>(`/study-topics/${id}`, { method: "DELETE" }),
+};
+
+// --- Study Subtopics ---
+export const studySubtopicsApi = {
+  list: (topic_id?: number) =>
+    req<StudySubtopic[]>(`/study-subtopics${qs({ topic_id })}`),
+  get: (id: number) => req<StudySubtopic>(`/study-subtopics/${id}`),
+  create: (data: { topic_id: number; title: string; description?: string; status?: string; start_date?: string; deadline?: string }) =>
+    req<StudySubtopic>("/study-subtopics", { method: "POST", body: JSON.stringify(data) }),
+  update: (id: number, data: Partial<{ title: string; description: string; status: string; start_date: string; deadline: string }>) =>
+    req<StudySubtopic>(`/study-subtopics/${id}`, { method: "PUT", body: JSON.stringify(data) }),
+  delete: (id: number) => req<void>(`/study-subtopics/${id}`, { method: "DELETE" }),
+};
+
+// --- Study Concepts ---
+export const studyConceptsApi = {
+  list: (topic_id?: number, subtopic_id?: number) =>
+    req<StudyConcept[]>(`/study-concepts${qs({ topic_id, subtopic_id })}`),
+  random: (topic_id?: number) =>
+    req<StudyConcept | null>(`/study-concepts/random${qs({ topic_id })}`),
+  get: (id: number) => req<StudyConcept>(`/study-concepts/${id}`),
+  create: (data: { topic_id: number; subtopic_id?: number; term: string; definition: string }) =>
+    req<StudyConcept>("/study-concepts", { method: "POST", body: JSON.stringify(data) }),
+  update: (id: number, data: Partial<{ subtopic_id: number; term: string; definition: string }>) =>
+    req<StudyConcept>(`/study-concepts/${id}`, { method: "PUT", body: JSON.stringify(data) }),
+  delete: (id: number) => req<void>(`/study-concepts/${id}`, { method: "DELETE" }),
 };
 
 // --- Notes ---

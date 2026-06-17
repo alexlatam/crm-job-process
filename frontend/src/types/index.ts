@@ -91,6 +91,41 @@ export interface Note {
   updated_at: string;
 }
 
+export type StudyStatus = "planned" | "in_progress" | "completed" | "paused";
+
+export interface StudyTopic {
+  id: number;
+  title: string;
+  description: string | null;
+  status: StudyStatus;
+  start_date: string | null;
+  deadline: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface StudySubtopic {
+  id: number;
+  topic_id: number;
+  title: string;
+  description: string | null;
+  status: StudyStatus;
+  start_date: string | null;
+  deadline: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface StudyConcept {
+  id: number;
+  topic_id: number;
+  subtopic_id: number | null;
+  term: string;
+  definition: string;
+  created_at: string;
+  updated_at: string;
+}
+
 // Form input types
 export type CompanyCreate = Omit<Company, "id" | "created_at" | "updated_at">;
 export type ApplicationCreate = Omit<Application, "id" | "created_at" | "updated_at">;
