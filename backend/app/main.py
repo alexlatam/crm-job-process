@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.api.routes import applications, companies, decisions, interactions, notes, offers, reminders
+from app.api.routes import applications, companies, decisions, interactions, notes, offers, reminders, study
 from app.db.session import get_db
 from app.models.application import Application, ApplicationStatus
 from app.models.reminder import Reminder
@@ -31,6 +31,7 @@ app.include_router(offers.router)
 app.include_router(decisions.router)
 app.include_router(reminders.router)
 app.include_router(notes.router)
+app.include_router(study.router)
 
 
 @app.get("/health", tags=["system"])

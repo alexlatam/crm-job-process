@@ -6,3 +6,4 @@ from app.models.offer import Offer  # noqa: F401
 from app.models.decision import Decision  # noqa: F401
 from app.models.reminder import Reminder  # noqa: F401
 from app.models.note import Note  # noqa: F401
+from app.models.study import StudyTopic, StudySubtopic, StudyConcept  # noqa: F401
