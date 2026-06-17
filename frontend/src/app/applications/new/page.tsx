@@ -42,13 +42,16 @@ export default function NewApplicationPage() {
     }
   }
 
+  const inputCls = "w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500";
+  const labelCls = "block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1";
+
   return (
     <div className="max-w-2xl mx-auto p-6">
       <h1 className="text-2xl font-bold mb-6">Nueva Postulación</h1>
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Empresa *</label>
-          <select name="company_id" required className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+          <label className={labelCls}>Empresa *</label>
+          <select name="company_id" required className={inputCls}>
             <option value="">Seleccionar empresa...</option>
             {companies.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
@@ -57,37 +60,37 @@ export default function NewApplicationPage() {
           </Link>
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Puesto *</label>
-          <input name="job_title" required className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" placeholder="Senior Backend Engineer" />
+          <label className={labelCls}>Puesto *</label>
+          <input name="job_title" required className={inputCls} placeholder="Senior Backend Engineer" />
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Estado</label>
-          <select name="status" className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+          <label className={labelCls}>Estado</label>
+          <select name="status" className={inputCls}>
             {ALL_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
           </select>
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Stack tecnológico</label>
-          <input name="tech_stack" className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" placeholder="Python, FastAPI, React (separados por comas)" />
+          <label className={labelCls}>Stack tecnológico</label>
+          <input name="tech_stack" className={inputCls} placeholder="Python, FastAPI, React (separados por comas)" />
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">URL del puesto</label>
-          <input name="job_url" type="url" className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" placeholder="https://..." />
+          <label className={labelCls}>URL del puesto</label>
+          <input name="job_url" type="url" className={inputCls} placeholder="https://..." />
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Expectativa salarial (USD)</label>
-          <input name="salary_expectation" type="number" className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" placeholder="90000" />
+          <label className={labelCls}>Expectativa salarial (USD)</label>
+          <input name="salary_expectation" type="number" className={inputCls} placeholder="90000" />
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Descripción del puesto</label>
-          <textarea name="job_description" rows={4} className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" placeholder="Copia aquí la descripción del puesto..." />
+          <label className={labelCls}>Descripción del puesto</label>
+          <textarea name="job_description" rows={4} className={inputCls} placeholder="Copia aquí la descripción del puesto..." />
         </div>
         {error && <p className="text-red-600 text-sm">{error}</p>}
         <div className="flex gap-3">
           <button type="submit" disabled={submitting} className="bg-blue-600 text-white px-6 py-2 rounded-lg text-sm hover:bg-blue-700 disabled:opacity-50">
             {submitting ? "Guardando..." : "Crear"}
           </button>
-          <button type="button" onClick={() => router.back()} className="border border-gray-300 px-6 py-2 rounded-lg text-sm hover:bg-gray-50">
+          <button type="button" onClick={() => router.back()} className="border border-gray-300 dark:border-gray-600 dark:text-gray-300 px-6 py-2 rounded-lg text-sm hover:bg-gray-50 dark:hover:bg-gray-700">
             Cancelar
           </button>
         </div>

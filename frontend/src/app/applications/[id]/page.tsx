@@ -50,7 +50,7 @@ export default function ApplicationDetailPage({ params }: { params: Promise<{ id
     setNotes((n) => n.filter((x) => x.id !== noteId));
   }
 
-  if (!app) return <div className="p-6 text-gray-400">Cargando...</div>;
+  if (!app) return <div className="p-6 text-gray-400 dark:text-gray-500">Cargando...</div>;
 
   const tabs: { key: Tab; label: string }[] = [
     { key: "info", label: "Info" },
@@ -65,12 +65,12 @@ export default function ApplicationDetailPage({ params }: { params: Promise<{ id
       {/* Header */}
       <div className="flex items-start justify-between mb-6">
         <div>
-          <Link href="/applications" className="text-sm text-gray-400 hover:text-gray-600 mb-1 inline-block">
+          <Link href="/applications" className="text-sm text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 mb-1 inline-block">
             ← Postulaciones
           </Link>
           <h1 className="text-2xl font-bold">{app.job_title}</h1>
           {app.tech_stack && app.tech_stack.length > 0 && (
-            <p className="text-gray-500 text-sm mt-1">{app.tech_stack.join(" · ")}</p>
+            <p className="text-gray-500 dark:text-gray-400 text-sm mt-1">{app.tech_stack.join(" · ")}</p>
           )}
         </div>
         <StatusBadge status={app.status} className="text-sm px-3 py-1" />
@@ -78,23 +78,23 @@ export default function ApplicationDetailPage({ params }: { params: Promise<{ id
 
       {/* Quick status change */}
       <div className="flex flex-wrap gap-2 mb-6">
-        <span className="text-xs text-gray-400 self-center">Mover a:</span>
+        <span className="text-xs text-gray-400 dark:text-gray-500 self-center">Mover a:</span>
         {ALL_STATUSES.filter((s) => s !== app.status).map((s) => (
-          <button key={s} onClick={() => handleStatusChange(s)} className="text-xs border border-gray-200 rounded-full px-3 py-1 hover:border-blue-400 transition-colors">
+          <button key={s} onClick={() => handleStatusChange(s)} className="text-xs border border-gray-200 dark:border-gray-600 rounded-full px-3 py-1 hover:border-blue-400 dark:hover:border-blue-500 transition-colors">
             {s}
           </button>
         ))}
       </div>
 
       {/* Tabs */}
-      <div className="border-b border-gray-200 mb-6">
+      <div className="border-b border-gray-200 dark:border-gray-700 mb-6">
         <nav className="flex gap-1">
           {tabs.map((t) => (
             <button
               key={t.key}
               onClick={() => setTab(t.key)}
               className={`px-4 py-2 text-sm border-b-2 transition-colors ${
-                tab === t.key ? "border-blue-600 text-blue-600 font-medium" : "border-transparent text-gray-500 hover:text-gray-700"
+                tab === t.key ? "border-blue-600 text-blue-600 font-medium" : "border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
               }`}
             >
               {t.label}
@@ -112,14 +112,14 @@ export default function ApplicationDetailPage({ params }: { params: Promise<{ id
           <InfoRow label="Tamaño del equipo" value={app.team_size ? String(app.team_size) : "—"} />
           {app.job_url && (
             <div className="col-span-2">
-              <span className="text-gray-500">URL del puesto:</span>{" "}
+              <span className="text-gray-500 dark:text-gray-400">URL del puesto:</span>{" "}
               <a href={app.job_url} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">{app.job_url}</a>
             </div>
           )}
           {app.job_description && (
             <div className="col-span-2">
-              <p className="text-gray-500 mb-1">Descripción:</p>
-              <pre className="whitespace-pre-wrap text-sm bg-gray-50 p-3 rounded-lg border">{app.job_description}</pre>
+              <p className="text-gray-500 dark:text-gray-400 mb-1">Descripción:</p>
+              <pre className="whitespace-pre-wrap text-sm bg-gray-50 dark:bg-gray-700 p-3 rounded-lg border border-gray-200 dark:border-gray-600">{app.job_description}</pre>
             </div>
           )}
         </div>
@@ -128,16 +128,16 @@ export default function ApplicationDetailPage({ params }: { params: Promise<{ id
       {tab === "interactions" && (
         <div className="space-y-3">
           {interactions.length === 0 ? (
-            <p className="text-gray-400 text-sm">Sin interacciones aún.</p>
+            <p className="text-gray-400 dark:text-gray-500 text-sm">Sin interacciones aún.</p>
           ) : (
             interactions.map((i) => (
-              <div key={i.id} className="border border-gray-200 rounded-lg p-4">
+              <div key={i.id} className="border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 rounded-lg p-4">
                 <div className="flex items-center gap-2 mb-1">
                   <span className="capitalize font-medium text-sm">{i.type}</span>
-                  <span className="text-xs text-gray-400">{i.date}</span>
+                  <span className="text-xs text-gray-400 dark:text-gray-500">{i.date}</span>
                 </div>
-                {i.subject && <p className="text-sm text-gray-700">{i.subject}</p>}
-                {i.notes && <p className="text-xs text-gray-500 mt-1">{i.notes}</p>}
+                {i.subject && <p className="text-sm text-gray-700 dark:text-gray-300">{i.subject}</p>}
+                {i.notes && <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">{i.notes}</p>}
                 {i.outcome && <p className="text-xs text-emerald-600 mt-1">→ {i.outcome}</p>}
               </div>
             ))
@@ -148,14 +148,14 @@ export default function ApplicationDetailPage({ params }: { params: Promise<{ id
       {tab === "offer" && (
         <div>
           {offers.length === 0 ? (
-            <p className="text-gray-400 text-sm">Sin oferta registrada.</p>
+            <p className="text-gray-400 dark:text-gray-500 text-sm">Sin oferta registrada.</p>
           ) : (
             offers.map((o) => (
               <div key={o.id} className="grid grid-cols-2 gap-4 text-sm">
                 <InfoRow label="Salario base" value={o.base_salary ? `${o.currency} ${o.base_salary.toLocaleString()}` : "—"} />
                 <InfoRow label="Bonus" value={o.bonus ? `${o.bonus.toLocaleString()}` : "—"} />
                 <InfoRow label="Equity" value={o.equity ?? "—"} />
-                {o.notes && <div className="col-span-2"><p className="text-gray-500">{o.notes}</p></div>}
+                {o.notes && <div className="col-span-2"><p className="text-gray-500 dark:text-gray-400">{o.notes}</p></div>}
               </div>
             ))
           )}
@@ -165,12 +165,12 @@ export default function ApplicationDetailPage({ params }: { params: Promise<{ id
       {tab === "decision" && (
         <div className="text-sm">
           {!decision ? (
-            <p className="text-gray-400">Sin decisión registrada.</p>
+            <p className="text-gray-400 dark:text-gray-500">Sin decisión registrada.</p>
           ) : (
             <div>
               <p className="font-medium capitalize">{decision.outcome}</p>
-              {decision.reasons && <p className="text-gray-600 mt-2">{decision.reasons}</p>}
-              {decision.feedback && <p className="text-gray-400 mt-2 italic">{decision.feedback}</p>}
+              {decision.reasons && <p className="text-gray-600 dark:text-gray-400 mt-2">{decision.reasons}</p>}
+              {decision.feedback && <p className="text-gray-400 dark:text-gray-500 mt-2 italic">{decision.feedback}</p>}
             </div>
           )}
         </div>
@@ -184,17 +184,17 @@ export default function ApplicationDetailPage({ params }: { params: Promise<{ id
               onChange={(e) => setNewNote(e.target.value)}
               rows={2}
               placeholder="Escribe una nota..."
-              className="flex-1 border border-gray-300 rounded-lg px-3 py-2 text-sm resize-none"
+              className="flex-1 border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 text-sm resize-none bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500"
             />
             <button onClick={addNote} className="bg-blue-600 text-white px-4 rounded-lg text-sm hover:bg-blue-700 self-end h-10">
               Agregar
             </button>
           </div>
           {notes.map((n) => (
-            <div key={n.id} className="bg-white border border-gray-200 rounded-lg p-4 text-sm">
-              <p className="text-gray-700 whitespace-pre-wrap">{n.content}</p>
+            <div key={n.id} className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-4 text-sm">
+              <p className="text-gray-700 dark:text-gray-300 whitespace-pre-wrap">{n.content}</p>
               <div className="flex items-center justify-between mt-2">
-                <span className="text-xs text-gray-400">{new Date(n.created_at).toLocaleDateString("es")}</span>
+                <span className="text-xs text-gray-400 dark:text-gray-500">{new Date(n.created_at).toLocaleDateString("es")}</span>
                 <button onClick={() => deleteNote(n.id)} className="text-xs text-red-400 hover:text-red-600">Eliminar</button>
               </div>
             </div>
@@ -208,7 +208,7 @@ export default function ApplicationDetailPage({ params }: { params: Promise<{ id
 function InfoRow({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <span className="text-gray-500">{label}:</span>{" "}
+      <span className="text-gray-500 dark:text-gray-400">{label}:</span>{" "}
       <span className="font-medium">{value}</span>
     </div>
   );

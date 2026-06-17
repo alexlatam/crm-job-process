@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import type { Application, ApplicationStatus } from "@/types";
+import type { Application } from "@/types";
 import { StatusBadge } from "./StatusBadge";
 import { applicationsApi } from "@/lib/api";
 
@@ -19,7 +19,7 @@ export function ApplicationTable({ applications, onStatusChange }: Props) {
 
   if (applications.length === 0) {
     return (
-      <div className="text-center py-16 text-gray-400">
+      <div className="text-center py-16 text-gray-400 dark:text-gray-500">
         No hay postulaciones. <Link href="/applications/new" className="text-blue-600 hover:underline">Crear una</Link>
       </div>
     );
@@ -29,7 +29,7 @@ export function ApplicationTable({ applications, onStatusChange }: Props) {
     <div className="overflow-x-auto">
       <table className="w-full text-sm border-collapse">
         <thead>
-          <tr className="border-b border-gray-200 text-left text-gray-500">
+          <tr className="border-b border-gray-200 dark:border-gray-700 text-left text-gray-500 dark:text-gray-400">
             <th className="pb-3 pr-4 font-medium">Puesto</th>
             <th className="pb-3 pr-4 font-medium">Estado</th>
             <th className="pb-3 pr-4 font-medium">Fecha</th>
@@ -39,7 +39,7 @@ export function ApplicationTable({ applications, onStatusChange }: Props) {
         </thead>
         <tbody>
           {applications.map((app) => (
-            <tr key={app.id} className="border-b border-gray-100 hover:bg-gray-50">
+            <tr key={app.id} className="border-b border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800">
               <td className="py-3 pr-4">
                 <Link href={`/applications/${app.id}`} className="font-medium hover:text-blue-600">
                   {app.job_title}
@@ -48,10 +48,10 @@ export function ApplicationTable({ applications, onStatusChange }: Props) {
               <td className="py-3 pr-4">
                 <StatusBadge status={app.status} />
               </td>
-              <td className="py-3 pr-4 text-gray-500">
+              <td className="py-3 pr-4 text-gray-500 dark:text-gray-400">
                 {app.application_date ?? "—"}
               </td>
-              <td className="py-3 pr-4 text-gray-500">
+              <td className="py-3 pr-4 text-gray-500 dark:text-gray-400">
                 {app.tech_stack?.slice(0, 3).join(", ") ?? "—"}
               </td>
               <td className="py-3">

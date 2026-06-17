@@ -49,8 +49,8 @@ export default function CompaniesPage() {
       </div>
 
       {showForm && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
-          <div className="bg-white rounded-xl p-6 w-full max-w-md shadow-xl">
+        <div className="fixed inset-0 bg-black/40 dark:bg-black/60 flex items-center justify-center z-50">
+          <div className="bg-white dark:bg-gray-800 rounded-xl p-6 w-full max-w-md shadow-xl">
             <h2 className="font-bold text-lg mb-4">{editTarget ? "Editar empresa" : "Nueva empresa"}</h2>
             <form onSubmit={handleSubmit} className="space-y-3">
               <Field label="Nombre *" name="name" value={form.name} onChange={(v) => setForm((f) => ({ ...f, name: v }))} required />
@@ -61,7 +61,7 @@ export default function CompaniesPage() {
               {error && <p className="text-red-600 text-sm">{error}</p>}
               <div className="flex gap-3 pt-2">
                 <button type="submit" className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-blue-700">Guardar</button>
-                <button type="button" onClick={() => setShowForm(false)} className="border px-4 py-2 rounded-lg text-sm">Cancelar</button>
+                <button type="button" onClick={() => setShowForm(false)} className="border dark:border-gray-600 px-4 py-2 rounded-lg text-sm dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700">Cancelar</button>
               </div>
             </form>
           </div>
@@ -69,13 +69,13 @@ export default function CompaniesPage() {
       )}
 
       {loading ? (
-        <p className="text-gray-400 text-center py-12">Cargando...</p>
+        <p className="text-gray-400 dark:text-gray-500 text-center py-12">Cargando...</p>
       ) : companies.length === 0 ? (
-        <p className="text-gray-400 text-center py-12">No hay empresas. Crea la primera.</p>
+        <p className="text-gray-400 dark:text-gray-500 text-center py-12">No hay empresas. Crea la primera.</p>
       ) : (
         <table className="w-full text-sm border-collapse">
           <thead>
-            <tr className="border-b border-gray-200 text-left text-gray-500">
+            <tr className="border-b border-gray-200 dark:border-gray-700 text-left text-gray-500 dark:text-gray-400">
               <th className="pb-3 pr-4 font-medium">Nombre</th>
               <th className="pb-3 pr-4 font-medium">Industria</th>
               <th className="pb-3 pr-4 font-medium">Ubicación</th>
@@ -84,10 +84,10 @@ export default function CompaniesPage() {
           </thead>
           <tbody>
             {companies.map((c) => (
-              <tr key={c.id} className="border-b border-gray-100 hover:bg-gray-50">
+              <tr key={c.id} className="border-b border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800">
                 <td className="py-3 pr-4 font-medium">{c.name}</td>
-                <td className="py-3 pr-4 text-gray-500">{c.industry ?? "—"}</td>
-                <td className="py-3 pr-4 text-gray-500">{c.location ?? "—"}</td>
+                <td className="py-3 pr-4 text-gray-500 dark:text-gray-400">{c.industry ?? "—"}</td>
+                <td className="py-3 pr-4 text-gray-500 dark:text-gray-400">{c.location ?? "—"}</td>
                 <td className="py-3">
                   <div className="flex gap-3">
                     <button onClick={() => openEdit(c)} className="text-blue-600 hover:underline text-xs">Editar</button>
@@ -107,10 +107,10 @@ function Field({ label, name, value, onChange, required, textarea }: {
   label: string; name: string; value: string;
   onChange: (v: string) => void; required?: boolean; textarea?: boolean;
 }) {
-  const cls = "w-full border border-gray-300 rounded-lg px-3 py-2 text-sm";
+  const cls = "w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500";
   return (
     <div>
-      <label className="block text-sm font-medium text-gray-700 mb-1">{label}</label>
+      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{label}</label>
       {textarea
         ? <textarea name={name} value={value} onChange={(e) => onChange(e.target.value)} rows={3} className={cls} />
         : <input name={name} value={value} onChange={(e) => onChange(e.target.value)} required={required} className={cls} />
