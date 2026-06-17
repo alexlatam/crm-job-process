@@ -30,6 +30,9 @@ export default function ApplicationDetailPage({ params }: { params: Promise<{ id
   const [showInteractionForm, setShowInteractionForm] = useState(false);
   const [interactionForm, setInteractionForm] = useState(emptyInteraction);
   const [interactionError, setInteractionError] = useState<string | null>(null);
+  const [editingInteractionId, setEditingInteractionId] = useState<number | null>(null);
+  const [editingForm, setEditingForm] = useState(emptyInteraction);
+  const [editingError, setEditingError] = useState<string | null>(null);
 
   useEffect(() => {
     applicationsApi.get(appId).then(setApp);
@@ -78,6 +81,30 @@ export default function ApplicationDetailPage({ params }: { params: Promise<{ id
   async function deleteInteraction(intId: number) {
     await interactionsApi.delete(intId);
     setInteractions((prev) => prev.filter((i) => i.id !== intId));
+  }
+
+  function startEditInteraction(i: Interaction) {
+    setEditingInteractionId(i.id);
+    setEditingForm({ type: i.type, date: i.date, subject: i.subject ?? "", notes: i.notes ?? "", outcome: i.outcome ?? "" });
+    setEditingError(null);
+  }
+
+  async function handleUpdateInteraction(e: React.FormEvent, intId: number) {
+    e.preventDefault();
+    setEditingError(null);
+    try {
+      const updated = await interactionsApi.update(intId, {
+        type: editingForm.type,
+        date: editingForm.date,
+        subject: editingForm.subject || null,
+        notes: editingForm.notes || null,
+        outcome: editingForm.outcome || null,
+      });
+      setInteractions((prev) => prev.map((i) => (i.id === intId ? updated : i)));
+      setEditingInteractionId(null);
+    } catch (err: any) {
+      setEditingError(err.message);
+    }
   }
 
   if (!app) return <div className="p-6 text-gray-400 dark:text-gray-500">Cargando...</div>;
@@ -234,25 +261,89 @@ export default function ApplicationDetailPage({ params }: { params: Promise<{ id
             {interactions.length === 0 ? (
               <p className="text-gray-400 dark:text-gray-500 text-sm">Sin interacciones aún.</p>
             ) : (
-              interactions.map((i) => (
-                <div key={i.id} className="border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 rounded-lg p-4">
-                  <div className="flex items-start justify-between">
-                    <div className="flex items-center gap-2 mb-1">
-                      <span className="capitalize font-medium text-sm">{i.type}</span>
-                      <span className="text-xs text-gray-400 dark:text-gray-500">{i.date}</span>
+              interactions.map((i) =>
+                editingInteractionId === i.id ? (
+                  <form
+                    key={i.id}
+                    onSubmit={(e) => handleUpdateInteraction(e, i.id)}
+                    className="border border-blue-300 dark:border-blue-600 bg-white dark:bg-gray-800 rounded-lg p-4 space-y-3"
+                  >
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Tipo *</label>
+                        <select
+                          required
+                          value={editingForm.type}
+                          onChange={(e) => setEditingForm((f) => ({ ...f, type: e.target.value as InteractionType }))}
+                          className="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
+                        >
+                          <option value="email">Email</option>
+                          <option value="call">Llamada</option>
+                          <option value="interview">Entrevista</option>
+                          <option value="1on1">1on1</option>
+                          <option value="other">Otro</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Fecha *</label>
+                        <input
+                          type="date"
+                          required
+                          value={editingForm.date}
+                          onChange={(e) => setEditingForm((f) => ({ ...f, date: e.target.value }))}
+                          className="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
+                        />
+                      </div>
                     </div>
-                    <button
-                      onClick={() => deleteInteraction(i.id)}
-                      className="text-xs text-gray-300 dark:text-gray-600 hover:text-red-500 ml-2"
-                    >
-                      ✕
-                    </button>
+                    <div>
+                      <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Asunto</label>
+                      <input
+                        value={editingForm.subject}
+                        onChange={(e) => setEditingForm((f) => ({ ...f, subject: e.target.value }))}
+                        className="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Notas</label>
+                      <textarea
+                        rows={3}
+                        value={editingForm.notes}
+                        onChange={(e) => setEditingForm((f) => ({ ...f, notes: e.target.value }))}
+                        className="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 resize-none"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Resultado</label>
+                      <input
+                        value={editingForm.outcome}
+                        onChange={(e) => setEditingForm((f) => ({ ...f, outcome: e.target.value }))}
+                        className="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
+                      />
+                    </div>
+                    {editingError && <p className="text-red-600 text-sm">{editingError}</p>}
+                    <div className="flex gap-2">
+                      <button type="submit" className="bg-blue-600 text-white px-4 py-1.5 rounded-lg text-sm hover:bg-blue-700">Guardar</button>
+                      <button type="button" onClick={() => setEditingInteractionId(null)} className="border dark:border-gray-600 px-4 py-1.5 rounded-lg text-sm dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700">Cancelar</button>
+                    </div>
+                  </form>
+                ) : (
+                  <div key={i.id} className="border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 rounded-lg p-4">
+                    <div className="flex items-start justify-between">
+                      <div className="flex items-center gap-2 mb-1">
+                        <span className="capitalize font-medium text-sm">{i.type}</span>
+                        <span className="text-xs text-gray-400 dark:text-gray-500">{i.date}</span>
+                      </div>
+                      <div className="flex gap-2 ml-2">
+                        <button onClick={() => startEditInteraction(i)} className="text-xs text-blue-500 hover:text-blue-700">Editar</button>
+                        <button onClick={() => deleteInteraction(i.id)} className="text-xs text-gray-300 dark:text-gray-600 hover:text-red-500">✕</button>
+                      </div>
+                    </div>
+                    {i.subject && <p className="text-sm text-gray-700 dark:text-gray-300">{i.subject}</p>}
+                    {i.notes && <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 whitespace-pre-wrap">{i.notes}</p>}
+                    {i.outcome && <p className="text-xs text-emerald-600 dark:text-emerald-400 mt-1">→ {i.outcome}</p>}
                   </div>
-                  {i.subject && <p className="text-sm text-gray-700 dark:text-gray-300">{i.subject}</p>}
-                  {i.notes && <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 whitespace-pre-wrap">{i.notes}</p>}
-                  {i.outcome && <p className="text-xs text-emerald-600 dark:text-emerald-400 mt-1">→ {i.outcome}</p>}
-                </div>
-              ))
+                )
+              )
             )}
           </div>
         </div>
