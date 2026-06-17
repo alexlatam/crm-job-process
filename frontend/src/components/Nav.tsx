@@ -10,6 +10,7 @@ const links = [
   { href: "/applications", label: "Postulaciones" },
   { href: "/companies", label: "Empresas" },
   { href: "/reminders", label: "Recordatorios" },
+  { href: "/study", label: "Estudios" },
 ];
 
 export function Nav() {
